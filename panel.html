@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>API Recorder</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 16px;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.5;
+        }
+        .controls {
+            margin-bottom: 16px;
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            margin-right: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #startRecording {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        #startRecording:hover {
+            background-color: #45a049;
+            border-color: #45a049;
+        }
+        #stopRecording {
+            background-color: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        #stopRecording:hover {
+            background-color: #da190b;
+            border-color: #da190b;
+        }
+        #clearRecord {
+            background-color: #ff9800;
+            color: white;
+            border-color: #ff9800;
+        }
+        #clearRecord:hover {
+            background-color: #e68a00;
+            border-color: #e68a00;
+        }
+        #sendToPlatform {
+            background-color: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+        #sendToPlatform:hover {
+            background-color: #1976D2;
+            border-color: #1976D2;
+        }
+        .send-options {
+            margin-top: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .send-options label {
+            margin-right: 0;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #scenarioName {
+            margin-left: 0;
+            padding: 6px 10px;
+            width: 260px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        #status {
+            margin-left: 12px;
+            font-style: italic;
+            color: #666;
+            font-weight: 500;
+        }
+        #requestList {
+            border: 1px solid #e0e0e0;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 12px;
+            font-size: 13px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .request-item {
+            border-bottom: 1px solid #f0f0f0;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .request-item:last-child {
+            border-bottom: none;
+        }
+        .request-item:hover {
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            padding-left: 8px;
+            margin-left: -8px;
+            margin-right: -8px;
+        }
+        .method {
+            font-weight: 600;
+            margin-right: 8px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .method.GET { background-color: #4CAF50; color: white; }
+        .method.POST { background-color: #2196F3; color: white; }
+        .method.PUT { background-color: #FF9800; color: white; }
+        .method.DELETE { background-color: #f44336; color: white; }
+        .method.PATCH { background-color: #9C27B0; color: white; }
+        .url {
+            color: #1a73e8;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .url:hover {
+            color: #0d47a1;
+            text-decoration: underline;
+        }
+        .status {
+            margin-left: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        .status.success { background-color: #e8f5e9; color: #2e7d32; }
+        .status.error { background-color: #ffebee; color: #c62828; }
+        .status.warning { background-color: #fff8e1; color: #f57f17; }
+        .request-select {
+            margin-left: 16px;
+        }
+        .request-details {
+            display: none;
+            margin-top: 12px;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-left: 3px solid #2196F3;
+            font-size: 13px;
+            border-radius: 0 8px 8px 0;
+        }
+        .tab-buttons {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+        }
+        .tab-btn {
+            padding: 6px 16px;
+            background-color: #e8eaed;
+            border: 1px solid #dadce0;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover {
+            background-color: #dadce0;
+        }
+        .tab-btn.active {
+            background-color: #1a73e8;
+            color: white;
+            border-color: #1a73e8;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .detail-section {
+            margin-bottom: 12px;
+        }
+        .detail-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #202124;
+        }
+        .detail-content {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            min-height: 60px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            border-radius: 6px;
+        }
+        /* Scrollbar styling for better appearance */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button id="startRecording">开始录制</button>
+        <button id="stopRecording">停止录制</button>
+            <!-- <button id="exportJSON">导出 JSON</button> -->
+		<button id="clearRecord">清空</button>
+        <button id="sendToPlatform">发送到测试平台</button>
+            <span id="status">已停止</span>
+
+        <div class="send-options">
+            <label>
+                <input type="radio" name="sendMode" id="sendModeSingle" value="single" checked>
+                创建单接口用例（每个接口一个用例）
+            </label>
+            <label>
+                <input type="radio" name="sendMode" id="sendModeScenario" value="scenario" >
+                创建场景用例（每个接口一个步骤）
+            </label>
+            <input id="scenarioName" placeholder="中文姓名（必填，用于标记创建人）" />
+        </div>
+    </div>
+    <div id="requestList"></div>
+
+    <script src="panel.js"></script>
+</body>
+</html>
